@@ -1,30 +1,26 @@
-name: Update Terminal Stats Card
+name: Update Terminal Stats
 
 on:
-  schedule:
-    - cron: '0 0 * * *'
   workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * *"
 
 permissions:
   contents: write
 
 jobs:
-  build-stats:
+  stats:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Repository
+      - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          persist-credentials: true
-          fetch-depth: 0
 
-      - name: Generate SVG Terminal Stats Card
-        uses: yogeshwaran01/github-stats-terminal-style@master
+      - name: GitHub Stats Terminal Style
+        uses: yogeshwaran01/github-stats-terminal-style@v1.0.0
         with:
           sourceType: repo
           target: stantchev/qr-connect
-          username: ${{ github.repository_owner }}
           theme: hacker
           headerStyle: mac
           hostname: qr-connect
@@ -32,11 +28,16 @@ jobs:
           commands: whoami,neofetch,git-log,uptime,exit
           outputPath: assets/github_stats.svg
 
-      - name: Commit and Push Changes
+      - name: Commit generated stats
         run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           git add assets/github_stats.svg
 
-          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: update terminal stats card [skip ci]" && git push)
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: update terminal stats"
+            git push
+          fi
