@@ -1,0 +1,17 @@
+{
+  "name": "qr-connect",
+  "version": "1.0.0",
+  "description": "Свързва лаптоп и телефон през локална мрежа чрез QR код – съобщения, снимки, видеа и гласови записи в реално време.",
+  "license": "MIT",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5",
+    "qrcode": "^1.5.3",
+    "selfsigned": "^2.4.1"
+  }
+}

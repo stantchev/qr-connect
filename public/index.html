@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0d0a">
+<title>qr-connect - terminal</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+
+    <header class="topbar" id="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-dots"><i></i><i></i><i></i></span>
+          <span class="brand-name">qr-connect</span>
+        </div>
+        <div id="status" class="status status--waiting">
+          <span class="status-dot"></span>
+          <span class="status-text">waiting</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Екран 1: чакане на връзка / QR код -->
+      <section id="screen-waiting" class="screen screen--waiting screen--hidden">
+        <div class="tuner">
+          <div class="tuner-visual">
+            <div class="term-window">
+              <div class="term-titlebar">
+                <span class="term-dots"><i></i><i></i><i></i></span>
+                <span class="term-titletext">pair.sh</span>
+              </div>
+              <div class="term-body">
+                <div id="qr-frame" class="qr-frame">
+                  <div id="qr-holder" class="qr-holder">
+                    <div class="qr-loading">generating<span class="cursor-blink">▊</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tuner-info">
+            <p class="term-line"><span class="prompt">$</span> ./pair.sh --scan</p>
+            <h1 class="tuner-title">Свържи телефона си</h1>
+            <p class="tuner-hint">
+              # Отвори камерата на телефона и насочи към кода. Няма нужда от
+              приложение - връзката е директно между двете устройства във
+              вашата WiFi мрежа, без интернет и без сървъри на трети страни.
+            </p>
+
+            <div class="url-row">
+              <span class="prompt">&gt;</span>
+              <span id="url-text" class="url-text">—</span>
+              <button id="copy-url" class="term-btn" type="button">copy</button>
+            </div>
+
+            <p class="cert-note">
+              <strong>#</strong> Първо отваряне: браузърът ще покаже
+              предупреждение "връзката не е защитена" - на лаптопа и на
+              телефона. Това е очаквано, сертификатът е генериран локално
+              именно за тази връзка. Натисни
+              <em>"Разширени" → "Продължи към страницата"</em>.
+            </p>
+
+            <p class="cert-note">
+              <strong>#</strong> На iPhone: ползвай <em>Safari</em>, не Chrome —
+              Chrome на iOS няма опция да продължиш след предупреждението и
+              страницата ще остане празна. Камерата отваря линка в Safari по
+              подразбиране.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Екран 2: чат -->
+      <section id="screen-chat" class="screen screen--chat screen--hidden">
+        <div class="chat-col">
+        <div id="messages" class="messages" aria-live="polite"></div>
+
+        <form id="composer" class="composer">
+          <input type="file" id="file-input" hidden>
+          <input type="file" id="photo-input" accept="image/*" capture="environment" hidden>
+          <input type="file" id="video-input" accept="video/*" capture="environment" hidden>
+
+          <div class="attach-wrap">
+            <button type="button" id="btn-plus" class="icon-btn icon-btn--plus" aria-haspopup="true" aria-expanded="false" aria-label="Прикачи">
+              <span class="glyph">+</span>
+            </button>
+
+            <div id="attach-menu" class="attach-menu attach-menu--hidden" role="menu">
+              <button type="button" id="menu-photo" class="attach-item" role="menuitem">
+                <span class="attach-tag">img</span><span>снимка</span>
+              </button>
+              <button type="button" id="menu-video" class="attach-item" role="menuitem">
+                <span class="attach-tag">mp4</span><span>видео</span>
+              </button>
+              <button type="button" id="menu-file" class="attach-item" role="menuitem">
+                <span class="attach-tag">*</span><span>файл</span>
+              </button>
+            </div>
+          </div>
+
+          <span class="input-prompt" aria-hidden="true">&gt;</span>
+          <input type="text" id="text-input" class="text-input" placeholder="съобщение…" autocomplete="off" maxlength="4000">
+
+          <button type="button" id="btn-mic" class="icon-btn icon-btn--mic" aria-label="Гласово съобщение">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21.3"/><line x1="8.7" y1="21.3" x2="15.3" y2="21.3"/></svg>
+          </button>
+          <button type="submit" id="btn-send" class="icon-btn icon-btn--send icon-btn--hidden" aria-label="Изпрати">
+            <span class="glyph">↵</span>
+          </button>
+        </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
