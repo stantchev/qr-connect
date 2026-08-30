@@ -1,107 +1,541 @@
-# QR Connect
+# qr-connect
 
-Свързва лаптоп и телефон в рамките на секунди чрез QR код и разменя
-съобщения, снимки, видеа, гласови съобщения и всякакви файлове в реално
-време, двупосочно — директно през вашата локална WiFi мрежа, без
-интернет, без облак и без регистрация. Операционната система няма
-значение, защото всичко се случва в браузъра.
+> **local terminal transport**
 
-## Съдържание
+<p align="center">
 
-- [Възможности](#възможности)
-- [Как работи](#как-работи)
-- [Изисквания](#изисквания)
-- [Стартиране](#стартиране)
-- [Свързване на телефона](#свързване-на-телефона)
-- [Защо се появява предупреждение за сигурност](#защо-се-появява-предупреждение-за-сигурност)
-- [Отстраняване на проблеми](#отстраняване-на-проблеми)
-- [Технически детайли](#технически-детайли)
-- [Поверителност](#поверителност)
-- [Лиценз](#лиценз)
+A local-first terminal-style chat for devices on the same Wi-Fi network.
 
-## Възможности
+**No accounts · No cloud · No third-party servers**
 
-- 📶 Сдвояване с един скенер на QR код — без акаунти, без чифтосване по Bluetooth
-- 💬 Текстови съобщения в реално време, двупосочно
-- 📷 Снимки директно от камерата
-- 🎥 Видеа директно от камерата
-- 🎙️ Гласови съобщения, записани на живо в чата
-- 📎 Произволен файл, прехвърлен на малки части с прогрес бар
-- 🖥️ Работи еднакво добре на лаптоп и телефон, независимо от операционната система
-- 🔒 Всичко минава само през вашата локална мрежа — нищо не се качва никъде
+</p>
 
-## Как работи
+<p align="center">
+  <img src="assets/github_stats.svg" alt="qr-connect repository terminal statistics">
+</p>
 
-Малък Node.js сървър тръгва на лаптопа и обслужва проста уеб страница
-плюс WebSocket връзка (Socket.IO). Сървърът генерира QR код, съдържащ
-адреса си в локалната мрежа заедно с еднократен код на сесията. Щом
-телефонът сканира кода, двете устройства влизат в една и съща "стая" и
-всичко изпратено от едното се препраща моментално на другото.
+---
 
-## Изисквания
+```text
+$ ./qr-connect
 
-- [Node.js](https://nodejs.org) 18 или по-нова версия, инсталиран на лаптопа
-- Лаптопът и телефонът да са в една и съща WiFi мрежа
+[ OK ] local network detected
+[ OK ] secure transport initialized
+[ OK ] QR pairing ready
 
-## Стартиране
+scan → connect → communicate
+```
+
+## Overview
+
+**QR Connect** свързва лаптоп и телефон в рамките на секунди чрез QR код и позволява двупосочен обмен на:
+
+* текстови съобщения
+* снимки
+* видеа
+* гласови съобщения
+* всякакви файлове
+
+Всичко се случва в реално време през вашата локална Wi-Fi мрежа.
+
+```text
+internet required?     no
+cloud storage?         no
+user accounts?         no
+third-party servers?   no
+operating system?      irrelevant
+browser required?      yes
+```
+
+---
+
+## Features
+
+```text
+[✓] QR-based pairing
+[✓] Real-time bidirectional chat
+[✓] Image transfer
+[✓] Video transfer
+[✓] Voice messages
+[✓] Arbitrary file transfer
+[✓] Transfer progress indicators
+[✓] Local network communication
+[✓] No accounts
+[✓] No database
+[✓] No cloud storage
+[✓] Cross-platform browser support
+```
+
+### QR pairing
+
+Свързването започва с един QR код.
+
+```text
+laptop
+   │
+   │ generates QR
+   ▼
+┌───────────┐
+│ QR CODE   │
+└───────────┘
+   │
+   │ scan
+   ▼
+phone
+```
+
+Няма:
+
+* регистрация
+* акаунти
+* Bluetooth pairing
+* споделяне на лични данни
+
+---
+
+## How it works
+
+```text
+┌──────────────┐
+│   LAPTOP     │
+│              │
+│ Node.js      │
+│ Express      │
+│ Socket.IO    │
+└──────┬───────┘
+       │
+       │ local Wi-Fi
+       │ HTTPS + WebSocket
+       │
+┌──────▼───────┐
+│    PHONE     │
+│              │
+│   Browser    │
+└──────────────┘
+```
+
+Малък Node.js сървър се стартира на лаптопа и обслужва:
+
+```text
+HTTP / HTTPS
+      +
+Socket.IO
+      +
+QR pairing
+```
+
+Сървърът генерира QR код, съдържащ локалния адрес на устройството и еднократен код на сесията.
+
+След сканиране:
+
+```text
+laptop ──────── local server ──────── phone
+                    │
+                    ▼
+               session room
+```
+
+Двете устройства влизат в една и съща сесия и всяко съобщение или файл се препраща в реално време.
+
+---
+
+## Requirements
+
+```text
+Node.js    >= 18
+Wi-Fi      same local network
+Browser    modern browser
+```
+
+### Required
+
+* [Node.js](https://nodejs.org) версия 18 или по-нова
+* лаптопът и телефонът да са свързани към една и съща Wi-Fi мрежа
+
+Операционната система няма значение.
+
+Поддържаният flow работи през браузъра на:
+
+```text
+Windows
+macOS
+Linux
+Android
+iOS
+```
+
+---
+
+## Installation
+
+### Clone
 
 ```bash
-git clone <адреса на този repo>
+git clone https://github.com/stantchev/qr-connect.git
 cd qr-connect
+```
+
+### Install
+
+```bash
 npm install
+```
+
+### Start
+
+```bash
 npm start
 ```
 
-Или просто двоен клик върху `start.bat` (Windows) / `start.sh` (Mac/Linux)
-— инсталира зависимостите автоматично при първо пускане и отваря
-браузъра сам с показан QR код.
+---
 
-## Свързване на телефона
+## Quick start
 
-1. Отвори камерата на телефона и насочи към QR кода на екрана на лаптопа.
-2. Тапни известието, за да отвориш връзката в браузъра.
-3. Приеми еднократното предупреждение за сертификата (виж по-долу).
+След клониране на repository-то можеш просто да стартираш launcher-а.
 
-Оттук нататък и двата екрана автоматично преминават в чат изглед — само
-чата, нищо друго.
+### Windows
 
-## Защо се появява предупреждение за сигурност
+```text
+start.bat
+```
 
-При първо отваряне и на лаптопа, и на телефона браузърът показва
-"връзката не е защитена". Това е очаквано: сертификатът се генерира
-локално, само за връзка между вашите две устройства, а HTTPS е нужен, за
-да работи достъпът до микрофона за гласови съобщения. Натисни
-**"Разширени" → "Продължи към страницата"**. Браузърът го запомня за в
-бъдеще на същия адрес.
+или double-click върху:
 
-> **На iPhone:** ползвай Safari, не Chrome — Chrome на iOS няма опция да
-> продължиш след предупреждението. Камерата отваря сканирани линкове в
-> Safari по подразбиране.
+```text
+start.bat
+```
 
-## Отстраняване на проблеми
+При първото стартиране launcher-ът автоматично:
 
-| Проблем | Решение |
-|---|---|
-| Бял/празен екран на iPhone | Отвори връзката със Safari вместо Chrome |
-| QR кодът не се свързва | Увери се, че лаптопът и телефонът са на едно и също WiFi (не мобилни данни) |
-| Firewall изскача при стартиране | Разреши достъп — иначе телефонът не може да достигне сървъра |
-| Портът е зает | Стартирай с `PORT=3050 npm start` |
-| Няколко мрежови адреса в конзолата | Използвай адреса, изведен до правилния мрежов адаптер (напр. WiFi, не VPN) |
+```text
+[ OK ] checks Node.js
+[ OK ] checks npm
+[....] installs dependencies
+[BOOT] starts qr-connect
+```
 
-## Технически детайли
+След това браузърът отваря pairing screen с QR код.
 
-- **Сървър:** Node.js, Express, Socket.IO, самоиздаден TLS сертификат (`selfsigned`)
-- **QR генериране:** `qrcode` пакет, сървърно
-- **Прехвърляне на файлове:** чънкове от 64KB през Socket.IO, сглобявани в `Blob` на получаващата страна с прогрес бар
-- **Гласови съобщения:** `MediaRecorder` + `getUserMedia`, изисква защитен (HTTPS) контекст
-- **Снимки/видео:** `<input type="file" capture>` — делегира на нативната камера на устройството, работи без HTTPS
+---
 
-## Поверителност
+## Connect your phone
 
-Всичко минава директно между двете устройства през вашия собствен малък
-сървър — няма акаунти, няма качване в облак, няма трети страни.
-Спирането на сървъра прекратява сесията.
+```text
+1. Open the camera
+2. Scan the QR code
+3. Open the generated link
+4. Accept the local certificate warning
+5. Connected
+```
 
-## Лиценз
+След успешното свързване:
 
-MIT — виж [LICENSE](LICENSE).
+```text
+laptop                         phone
+
+┌──────────┐                  ┌──────────┐
+│          │                  │          │
+│   CHAT   │◄────────────────►│   CHAT   │
+│          │                  │          │
+└──────────┘                  └──────────┘
+```
+
+И двата екрана автоматично преминават в chat interface.
+
+На мобилно устройство интерфейсът е fullscreen chat.
+
+---
+
+## Security warning
+
+При първото отваряне браузърът може да покаже:
+
+```text
+Your connection is not private
+```
+
+Това е очаквано.
+
+QR Connect използва локално генериран TLS сертификат.
+
+HTTPS е необходим, защото браузърите изискват secure context за функции като:
+
+```text
+getUserMedia()
+MediaRecorder
+microphone access
+```
+
+На лаптопа и телефона:
+
+```text
+Advanced
+    ↓
+Proceed
+```
+
+След приемане на предупреждението браузърът обикновено запомня избора за този локален адрес.
+
+> **iPhone note**
+>
+> Използвай **Safari**, а не Chrome.
+>
+> Chrome на iOS може да няма възможност да продължи след предупреждението за локалния сертификат.
+
+---
+
+## File transfer
+
+Файловете не се качват в cloud storage.
+
+```text
+sender
+   │
+   │ file chunks
+   ▼
+Socket.IO
+   │
+   ▼
+receiver
+```
+
+Transfer flow:
+
+```text
+file
+ ↓
+split into 64 KB chunks
+ ↓
+Socket.IO transport
+ ↓
+receiver buffer
+ ↓
+Blob
+ ↓
+download / preview
+```
+
+Поддържани са:
+
+```text
+images
+videos
+audio
+documents
+archives
+other files
+```
+
+---
+
+## Voice messages
+
+Гласовите съобщения използват browser APIs:
+
+```javascript
+navigator.mediaDevices.getUserMedia()
+MediaRecorder
+```
+
+Flow:
+
+```text
+microphone
+    ↓
+MediaRecorder
+    ↓
+audio Blob
+    ↓
+Socket.IO
+    ↓
+peer
+```
+
+---
+
+## Camera input
+
+За снимки и видео се използва:
+
+```html
+<input type="file" capture>
+```
+
+Това позволява на мобилното устройство да използва native camera interface.
+
+```text
+[ + ]
+
+img  → camera / gallery
+mp4  → camera / video
+*    → file
+```
+
+---
+
+## Troubleshooting
+
+| Problem                       | Solution                                                                  |
+| ----------------------------- | ------------------------------------------------------------------------- |
+| Blank screen on iPhone        | Open the link in Safari instead of Chrome                                 |
+| QR code does not connect      | Check that both devices are on the same Wi-Fi network                     |
+| Windows Firewall appears      | Allow access on the private network                                       |
+| Port is already in use        | Start with `PORT=3050 npm start`                                          |
+| Multiple IP addresses appear  | Use the address belonging to the correct Wi-Fi adapter                    |
+| Phone cannot access server    | Disable VPN temporarily and check firewall rules                          |
+| Voice recording does not work | Make sure microphone permission is allowed and HTTPS warning was accepted |
+
+---
+
+## Architecture
+
+```text
+qr-connect/
+│
+├── public/
+│   ├── index.html
+│   ├── style.css
+│   └── app.js
+│
+├── server.js
+│
+├── package.json
+│
+├── start.bat
+│
+└── .github/
+    └── workflows/
+        └── github-stats.yml
+```
+
+### Stack
+
+```text
+runtime      Node.js
+server       Express
+realtime     Socket.IO
+transport    WebSocket
+security     local TLS certificate
+QR           qrcode
+frontend     vanilla HTML / CSS / JavaScript
+```
+
+---
+
+## Privacy
+
+```text
+┌──────────────────────────────────────┐
+│              QR CONNECT              │
+├──────────────────────────────────────┤
+│                                      │
+│ accounts             → none          │
+│ cloud storage        → none          │
+│ analytics            → none          │
+│ external messaging   → none          │
+│ database             → none          │
+│                                      │
+│ communication        → local network │
+│ session lifetime     → server runtime│
+│                                      │
+└──────────────────────────────────────┘
+```
+
+Всичко преминава през малкия локален сървър, който работи на твоето устройство.
+
+Няма:
+
+```text
+accounts
+cloud uploads
+central message storage
+third-party chat servers
+```
+
+Спирането на сървъра прекратява активната сесия.
+
+---
+
+## Technical details
+
+### Server
+
+```text
+Node.js
+Express
+Socket.IO
+selfsigned TLS certificate
+```
+
+### QR generation
+
+```text
+qrcode
+```
+
+QR кодът съдържа адреса за локалната сесия.
+
+### Real-time transport
+
+```text
+Socket.IO
+```
+
+Използва се за:
+
+```text
+messages
+session events
+file chunks
+voice messages
+transfer progress
+```
+
+### File transfer
+
+```text
+chunk size: 64 KB
+receiver: Blob reconstruction
+UI: transfer progress
+```
+
+### Voice
+
+```text
+getUserMedia()
+MediaRecorder
+secure context required
+```
+
+---
+
+## Repository stats
+
+Repository statistics are automatically generated in terminal format using the GitHub Stats Terminal Style GitHub Action.
+
+```text
+$ neofetch
+$ git-log
+$ uptime
+$ exit
+```
+
+---
+
+## License
+
+This project is licensed under the **MIT License**.
+
+See [LICENSE](LICENSE) for details.
+
+---
+
+<p align="center">
+
+```text
+qr-connect // local terminal transport
+
+scan → connect → communicate
+```
+
+</p>
